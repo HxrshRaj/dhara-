@@ -1,0 +1,4 @@
+*.o
+stress_test
+stress_test.exe
+stress_test_tsan
