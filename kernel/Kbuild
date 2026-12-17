@@ -1,0 +1,4 @@
+# Kbuild file for the dhara character device driver.
+obj-m := dhara.o
+dhara-y := dhara_drv.o
+ccflags-y := -Werror
