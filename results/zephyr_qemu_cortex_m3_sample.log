@@ -1,0 +1,14 @@
+*** Booting Zephyr OS build v4.1.0 ***
+dhara zephyr port: board qemu_cortex_m3, ring 16 slots of 40 bytes
+bench: 10000 x (push+pop) uncontended: 2992347 cycles total, 299 cycles/pair (24916 ns at 12000000 Hz)
+run: 2 producer threads x 2000 + timer ISR x 500, 2 consumer threads
+packets pushed:   4500 (threads 4000, ISR 500)
+packets popped:   4500
+unique ids seen:  4500
+corrupted:        0
+duplicates:       0
+lost:             0
+ISR ring-full retries: 0
+ISR->consumer latency (cycles): min 898 avg 926 max 1014  (ns: min 74833 avg 77166 max 84500)
+elapsed: 501 ms uptime, 6008268 cycles
+DHARA ZEPHYR PASSED

@@ -1,0 +1,42 @@
+*** Booting Zephyr OS build v4.1.0 ***
+Running TESTSUITE dhara_ring
+===================================================================
+START - test_blocking_pop_wakes
+ PASS - test_blocking_pop_wakes in 0.031 seconds
+===================================================================
+START - test_fifo_and_payload
+ PASS - test_fifo_and_payload in 0.001 seconds
+===================================================================
+START - test_full_and_empty_nonblocking
+ PASS - test_full_and_empty_nonblocking in 0.001 seconds
+===================================================================
+START - test_init_rejects_bad_args
+ PASS - test_init_rejects_bad_args in 0.001 seconds
+===================================================================
+START - test_push_from_isr
+ PASS - test_push_from_isr in 0.001 seconds
+===================================================================
+START - test_timeouts
+ PASS - test_timeouts in 0.021 seconds
+===================================================================
+START - test_wraparound
+ PASS - test_wraparound in 0.002 seconds
+===================================================================
+TESTSUITE dhara_ring succeeded
+
+------ TESTSUITE SUMMARY START ------
+
+SUITE PASS - 100.00% [dhara_ring]: pass = 7, fail = 0, skip = 0, total = 7 duration = 0.058 seconds
+ - PASS - [dhara_ring.test_blocking_pop_wakes] duration = 0.031 seconds
+ - PASS - [dhara_ring.test_fifo_and_payload] duration = 0.001 seconds
+ - PASS - [dhara_ring.test_full_and_empty_nonblocking] duration = 0.001 seconds
+ - PASS - [dhara_ring.test_init_rejects_bad_args] duration = 0.001 seconds
+ - PASS - [dhara_ring.test_push_from_isr] duration = 0.001 seconds
+ - PASS - [dhara_ring.test_timeouts] duration = 0.021 seconds
+ - PASS - [dhara_ring.test_wraparound] duration = 0.002 seconds
+
+------ TESTSUITE SUMMARY END ------
+
+===================================================================
+RunID: f6de38b76a4f3273d44b91e1a5827210
+PROJECT EXECUTION SUCCESSFUL
