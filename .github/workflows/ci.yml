@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  userspace:
+    name: User-space ring buffer (pthread)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build (zero warnings)
+        run: make CFLAGS="-std=c11 -Wall -Wextra -Werror -pthread -O2"
+      - name: Stress test x3
+        run: for i in 1 2 3; do ./stress_test; done
+      - name: ThreadSanitizer
+        run: |
+          gcc -std=c11 -Wall -Wextra -Werror -pthread -O1 -g -fsanitize=thread \
+            -o stress_test_tsan stress_test.c ringbuffer.c
+          ./stress_test_tsan
+      - name: Build /dev/dhara tools
+        run: make tools
+
+  kernel-module:
+    name: Kernel module build + QEMU load/stress test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends \
+            build-essential "linux-headers-$(uname -r)" qemu-system-x86 \
+            busybox-static cpio kmod file
+      - name: Build module against the runner kernel ($(uname -r))
+        run: |
+          uname -r
+          make -C kernel
+          modinfo kernel/dhara.ko
+          make -C kernel clean
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | \
+            sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || true
+      - name: Load + stress test in QEMU (Ubuntu generic kernel)
+        run: scripts/qemu_test.sh
+      - name: Upload QEMU log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qemu-kernel-test-log
+          path: .qemu/qemu.log
+
+  zephyr:
+    name: Zephyr port (qemu_cortex_m3)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cache Zephyr workspace
+        uses: actions/cache@v4
+        with:
+          path: ~/zephyrproject
+          key: zephyr-v4.1.0-sdk-0.17.0-${{ hashFiles('scripts/zephyr_setup.sh') }}
+      - name: Set up Zephyr + SDK
+        run: scripts/zephyr_setup.sh ~/zephyrproject
+      - name: Build and run in QEMU with twister
+        run: |
+          source ~/zephyrproject/.venv/bin/activate
+          export ZEPHYR_BASE=~/zephyrproject/zephyr
+          export ZEPHYR_SDK_INSTALL_DIR=~/zephyrproject/zephyr-sdk-0.17.0
+          "$ZEPHYR_BASE/scripts/twister" -T embedded/zephyr -p qemu_cortex_m3 \
+            --inline-logs -v -O twister-out
+      - name: Show console output
+        if: always()
+        run: find twister-out -name handler.log -exec sh -c 'echo "== $1"; cat "$1"' _ {} \;
+      - name: Upload twister output
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zephyr-twister-out
+          path: |
+            twister-out/**/handler.log
+            twister-out/twister.json
