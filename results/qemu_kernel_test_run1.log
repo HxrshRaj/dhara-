@@ -1,0 +1,157 @@
+---- uname: 6.8.0-155-generic
+
+---- module parameter validation: capacity=0 must be rejected
+ok rejected
+
+---- insmod dhara.ko capacity=64
+ok /dev/dhara is a char device
+sysfs capacity=64 count=0
+
+---- dhara_ctl smoke test
+64
+wrote 3 packets
+id=100 ok
+id=101 ok
+id=102 ok
+read 3 packets, 0 corrupt
+capacity:        64
+count:           0
+high_watermark:  3
+open_count:      1
+packets_written: 3
+packets_read:    3
+write_waits:     0
+read_waits:      0
+write_eagain:    0
+read_eagain:     0
+
+---- dhara_stress (capacity=64)
+phase 1: functional checks on /dev/dhara
+  ok    GET_CAPACITY = 64
+  ok    RESET
+  ok    stats zeroed after reset (count=0 written=0)
+  ok    unknown ioctl -> ENOTTY
+  ok    O_NONBLOCK read on empty -> EAGAIN
+  ok    read of 39 bytes -> EINVAL
+  ok    write of 43 bytes -> EINVAL
+  ok    read on empty checks emptiness before the buffer
+  ok    poll on empty: POLLOUT only (revents=0x4)
+  ok    filled 64/64 slots
+  ok    O_NONBLOCK write on full -> EAGAIN
+  ok    write on full checks fullness before the buffer
+  ok    poll on full: POLLIN only (revents=0x1)
+  ok    read into bad pointer -> EFAULT
+  ok    EFAULT consumed nothing (count=64)
+  ok    bulk read returned 2560 bytes, ids 0..63 in order
+  ok    bulk write of 64 packets across wrap
+  ok    bulk read across wrap: 64 packets in order, payloads intact
+  ok    blocking read slept 201 ms until the writer woke it
+  ok    stats: written=151 read=151 count=0
+  ok    stats: read_eagain=2 write_eagain=2 read_waits=1
+  ok    stats: high_watermark=64
+phase 2: 4 writers + 2 readers, 100000 packets
+  packets pushed:   100000
+  packets popped:   100000
+  unique ids seen:  100000
+  corrupted:        0
+  duplicates:       0
+  lost:             0
+  short writes:     19075
+  poll/EAGAIN races:4
+  driver: written=100000 read=100000 write_waits=14523 read_waits=16 hwm=64
+  elapsed: 0.122 s  (819154 packets/s)
+  ok    0 lost
+  ok    0 corrupted
+  ok    0 duplicated
+  ok    driver counters agree
+DHARA STRESS PASSED
+sysfs after stress: written=100000 read=100000 hwm=64
+
+---- rmmod dhara
+ok /dev/dhara removed
+
+---- insmod dhara.ko capacity=16
+ok /dev/dhara is a char device
+sysfs capacity=16 count=0
+
+---- dhara_ctl smoke test
+16
+wrote 3 packets
+id=100 ok
+id=101 ok
+id=102 ok
+read 3 packets, 0 corrupt
+capacity:        16
+count:           0
+high_watermark:  3
+open_count:      1
+packets_written: 3
+packets_read:    3
+write_waits:     0
+read_waits:      0
+write_eagain:    0
+read_eagain:     0
+
+---- dhara_stress (capacity=16)
+phase 1: functional checks on /dev/dhara
+  ok    GET_CAPACITY = 16
+  ok    RESET
+  ok    stats zeroed after reset (count=0 written=0)
+  ok    unknown ioctl -> ENOTTY
+  ok    O_NONBLOCK read on empty -> EAGAIN
+  ok    read of 39 bytes -> EINVAL
+  ok    write of 43 bytes -> EINVAL
+  ok    read on empty checks emptiness before the buffer
+  ok    poll on empty: POLLOUT only (revents=0x4)
+  ok    filled 16/16 slots
+  ok    O_NONBLOCK write on full -> EAGAIN
+  ok    write on full checks fullness before the buffer
+  ok    poll on full: POLLIN only (revents=0x1)
+  ok    read into bad pointer -> EFAULT
+  ok    EFAULT consumed nothing (count=16)
+  ok    bulk read returned 640 bytes, ids 0..15 in order
+  ok    bulk write of 16 packets across wrap
+  ok    bulk read across wrap: 16 packets in order, payloads intact
+  ok    blocking read slept 201 ms until the writer woke it
+  ok    stats: written=39 read=39 count=0
+  ok    stats: read_eagain=2 write_eagain=2 read_waits=1
+  ok    stats: high_watermark=16
+phase 2: 4 writers + 2 readers, 20000 packets
+  packets pushed:   20000
+  packets popped:   20000
+  unique ids seen:  20000
+  corrupted:        0
+  duplicates:       0
+  lost:             0
+  short writes:     3665
+  poll/EAGAIN races:45
+  driver: written=20000 read=20000 write_waits=3127 read_waits=123 hwm=16
+  elapsed: 0.033 s  (604440 packets/s)
+  ok    0 lost
+  ok    0 corrupted
+  ok    0 duplicated
+  ok    driver counters agree
+DHARA STRESS PASSED
+sysfs after stress: written=20000 read=20000 hwm=16
+
+---- rmmod dhara
+ok /dev/dhara removed
+
+---- dmesg (dhara lines)
+[    0.453970] dhara: loading out-of-tree module taints kernel.
+[    0.453978] dhara: module verification failed: signature and/or required key missing - tainting kernel
+[    0.454466] dhara: capacity=0 out of range (1..65536)
+[    0.484293] dhara: capacity=0 out of range (1..65536)
+[    0.506574] dhara: loaded: /dev/dhara major=241 minor=0 capacity=64 packets (40 bytes each)
+[    0.519022] dhara: ring reset
+[    0.742919] dhara: ring reset
+[    0.873021] dhara: unloaded: written=100000 read=100000 high_watermark=64
+[    0.892463] dhara: loaded: /dev/dhara major=241 minor=0 capacity=16 packets (40 bytes each)
+[    0.906613] dhara: ring reset
+[    1.112673] dhara: ring reset
+[    1.152565] dhara: unloaded: written=20000 read=20000 high_watermark=16
+
+---- dmesg check
+QEMU_TEST_DMESG_CLEAN
+QEMU_TEST_RESULT=PASS
+[    1.182446] reboot: Power down
